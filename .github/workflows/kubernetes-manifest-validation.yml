@@ -30,7 +30,21 @@ jobs:
           curl -fsSLo kubeconform.tar.gz https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform-linux-amd64.tar.gz
           tar -xzf kubeconform.tar.gz kubeconform
           sudo install -m 0755 kubeconform /usr/local/bin/kubeconform
+      - name: Cache Kubernetes schemas
+        uses: actions/cache@v4
+        with:
+          path: .cache/kubeconform
+          key: kubeconform-v1.32.0-strict-v1
       - name: Render and validate Kustomize resources
+        shell: bash
         run: |
+          set -euo pipefail
           kubectl kustomize infra/kubernetes/base > /tmp/vdoai-worker-rendered.yaml
-          kubeconform -strict -summary -kubernetes-version 1.32.0 /tmp/vdoai-worker-rendered.yaml
+          kubeconform \
+            -strict \
+            -summary \
+            -kubernetes-version 1.32.0 \
+            -cache .cache/kubeconform \
+            -schema-location 'https://cdn.jsdelivr.net/gh/yannh/kubernetes-json-schema@master/{{.NormalizedKubernetesVersion}}-standalone{{.StrictSuffix}}/{{.ResourceKind}}{{.KindSuffix}}.json' \
+            -schema-location default \
+            /tmp/vdoai-worker-rendered.yaml
