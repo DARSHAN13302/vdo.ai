@@ -14,3 +14,9 @@ backend and media-upload flow on their intended first-party origin.
 
 Do not change the Vercel root directory back to the repository root unless the
 AppDeploy SDK has been ported and production-authenticated end-to-end tests pass.
+
+## Vercel linked deployment
+
+The linked Vercel project `vdo-ai-static-bridge` uses this directory as its root,
+builds the fallback `index.html` into `dist/`, and keeps the full AppDeploy
+application and private SDK source at the repository root untouched.
