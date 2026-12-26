@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate Render Blueprint YAML
         run: |
-          ruby -e 'require "yaml"; data = YAML.load_file("render.yaml", aliases: true); abort "services missing" unless data["services"].is_a?(Array) && !data["services"].empty?; static = data["services"].find { |service| service["name"] == "vdo-ai-appdeploy-bridge" }; abort "VDO bridge service missing" unless static && static["runtime"] == "static"; puts "Render Blueprint YAML parsed."
+          ruby -e 'require "yaml"; data = YAML.load_file("render.yaml", aliases: true); abort "services missing" unless data["services"].is_a?(Array) && !data["services"].empty?; static = data["services"].find { |service| service["name"] == "vdo-ai-appdeploy-bridge" }; abort "VDO bridge service missing" unless static && static["runtime"] == "static"; puts "Render Blueprint YAML parsed."'
       - name: Validate Netlify TOML
         run: |
           python3 - <<'PY'
