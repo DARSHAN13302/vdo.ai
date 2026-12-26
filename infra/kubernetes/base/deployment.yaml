@@ -33,7 +33,7 @@ spec:
       containers:
         - name: worker
           # Replace this placeholder with a reviewed image reference, preferably a sha256 digest.
-          image: ghcr.io/darshan13302/vdoai-media-forensics:REPLACE_WITH_RELEASE_TAG
+          image: ghcr.io/darshan13302/vdoai-media-forensics@sha256:0cdd60369e059bfbd9af8cf1e9fa0d8aed9b5b8698d29340f0d85565707a2eac
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
