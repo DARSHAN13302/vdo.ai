@@ -1,0 +1,4 @@
+[build]
+  base = "vercel-bridge"
+  command = "mkdir -p dist && cp index.html dist/index.html"
+  publish = "dist"
