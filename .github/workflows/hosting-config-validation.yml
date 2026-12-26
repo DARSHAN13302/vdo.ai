@@ -3,11 +3,13 @@ name: Alternative hosting configuration validation
 on:
   push:
     paths:
+      - "vercel-bridge/**"
       - "render.yaml"
       - "netlify.toml"
       - ".github/workflows/hosting-config-validation.yml"
   pull_request:
     paths:
+      - "vercel-bridge/**"
       - "render.yaml"
       - "netlify.toml"
       - ".github/workflows/hosting-config-validation.yml"
@@ -16,21 +18,28 @@ permissions:
   contents: read
 
 jobs:
-  validate:
+  validate-and-build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Validate Render Blueprint YAML
         run: |
-          ruby -e 'require "yaml"; data = YAML.load_file("render.yaml", aliases: true); abort "services missing" unless data["services"].is_a?(Array) && !data["services"].empty?; puts "Render Blueprint YAML parsed."'
+          ruby -e 'require "yaml"; data = YAML.load_file("render.yaml", aliases: true); abort "services missing" unless data["services"].is_a?(Array) && !data["services"].empty?; static = data["services"].find { |service| service["name"] == "vdo-ai-appdeploy-bridge" }; abort "VDO bridge service missing" unless static && static["runtime"] == "static"; puts "Render Blueprint YAML parsed."
       - name: Validate Netlify TOML
         run: |
           python3 - <<'PY'
           import tomllib
           with open("netlify.toml", "rb") as file:
               config = tomllib.load(file)
-          assert config["build"]["base"]
-          assert config["build"]["command"]
-          assert config["build"]["publish"]
+          assert config["build"]["base"] == "vercel-bridge"
+          assert config["build"]["publish"] == "dist"
           print("Netlify TOML parsed.")
           PY
+      - name: Build static bridge
+        run: |
+          test -s vercel-bridge/index.html
+          mkdir -p vercel-bridge/dist
+          cp vercel-bridge/index.html vercel-bridge/dist/index.html
+          grep -q "vidscope-ai-al7ecb.v2.appdeploy.ai" vercel-bridge/dist/index.html
+          test -s vercel-bridge/dist/index.html
+          echo "Static bridge build passed."
