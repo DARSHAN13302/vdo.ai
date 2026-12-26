@@ -1,0 +1,34 @@
+name: VDO.ai static Vercel bridge validation
+
+on:
+  push:
+    branches:
+      - vercel/static-appdeploy-bridge
+    paths:
+      - "vercel-bridge/**"
+      - ".github/workflows/vercel-bridge-validation.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "vercel-bridge/**"
+      - ".github/workflows/vercel-bridge-validation.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vdo-vercel-static-bridge-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Validate Vercel redirect config and fallback page
+        run: |
+          node -e "JSON.parse(require('node:fs').readFileSync('vercel-bridge/vercel.json', 'utf8'))"
+          test -s vercel-bridge/index.html
+          grep -q "vidscope-ai-al7ecb.v2.appdeploy.ai" vercel-bridge/index.html
+          grep -q "vidscope-ai-al7ecb.v2.appdeploy.ai" vercel-bridge/vercel.json
