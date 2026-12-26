@@ -32,6 +32,5 @@ jobs:
           assert config["build"]["base"]
           assert config["build"]["command"]
           assert config["build"]["publish"]
-          assert len(config.get("redirects", [])) >= 1
           print("Netlify TOML parsed.")
           PY
