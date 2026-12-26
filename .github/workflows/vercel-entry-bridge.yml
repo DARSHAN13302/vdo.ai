@@ -1,0 +1,47 @@
+name: VDO.ai Vercel entry bridge
+
+on:
+  push:
+    branches:
+      - vercel/appdeploy-entry-bridge
+    paths:
+      - "src/App.tsx"
+      - ".github/workflows/vercel-entry-bridge.yml"
+      - "package.json"
+      - "package-lock.json"
+      - "vite.config.ts"
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/App.tsx"
+      - ".github/workflows/vercel-entry-bridge.yml"
+      - "package.json"
+      - "package-lock.json"
+      - "vite.config.ts"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vdo-vercel-entry-bridge-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.16.0"
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Build Vercel static entry point
+        run: npm run build
+      - name: Verify canonical destination is present in built assets
+        run: |
+          test -s dist/index.html
+          grep -R -q "vidscope-ai-al7ecb.v2.appdeploy.ai" dist/assets
