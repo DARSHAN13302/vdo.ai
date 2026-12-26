@@ -1,0 +1,9 @@
+{
+  "redirects": [
+    {
+      "source": "/:path*",
+      "destination": "https://vidscope-ai-al7ecb.v2.appdeploy.ai/",
+      "statusCode": 307
+    }
+  ]
+}
