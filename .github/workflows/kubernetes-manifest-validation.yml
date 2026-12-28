@@ -31,6 +31,13 @@ jobs:
           tar -xzf kubeconform.tar.gz kubeconform
           sudo install -m 0755 kubeconform /usr/local/bin/kubeconform
       - name: Render and validate Kustomize resources
+        shell: bash
         run: |
+          set -euo pipefail
           kubectl kustomize infra/kubernetes/base > /tmp/vdoai-worker-rendered.yaml
-          kubeconform -strict -summary -kubernetes-version 1.32.0 /tmp/vdoai-worker-rendered.yaml
+          kubeconform \
+            -strict \
+            -summary \
+            -kubernetes-version 1.32.0 \
+            -schema-location 'infra/kubernetes/schemas/{{.NormalizedKubernetesVersion}}-standalone{{.StrictSuffix}}/{{.ResourceKind}}{{.KindSuffix}}.json' \
+            /tmp/vdoai-worker-rendered.yaml
